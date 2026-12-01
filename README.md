@@ -6,6 +6,25 @@ An AI-powered business automation platform designed to help businesses manage cu
 
 FlowPilot combines a React-based management dashboard with a serverless AWS backend. It provides a foundation for managing customer enquiries and tracking lead progress.
 
+## System Architecture
+
+```mermaid
+flowchart LR
+    user["User / Administrator"]
+    frontend["React Frontend Dashboard"]
+    function_url["AWS Lambda Function URL"]
+    api["FlowPilotAPI<br/>Python 3.12"]
+    database[("Amazon DynamoDB<br/>FlowPilotDB")]
+
+    user -->|Uses| frontend
+    frontend -->|HTTP requests: GET, POST, PATCH| function_url
+    function_url -->|Invokes| api
+    api -->|Read and write operations| database
+    database -->|Query and update results| api
+    api -->|HTTP response| function_url
+    function_url -->|HTTP response| frontend
+```
+
 ## Current Features
 
 - Business management dashboard
