@@ -12,6 +12,7 @@ import {
   ChevronDown,
   Activity,
 } from "lucide-react";
+import { getAdminToken } from "../services/adminAuth";
 
 const API_BASE_URL = import.meta.env.DEV
   ? "/api"
@@ -67,6 +68,7 @@ function Leads() {
 
       try {
         const response = await fetch(`${API_BASE_URL}/leads`, {
+          headers: { Authorization: `Bearer ${getAdminToken()}` },
           signal: controller.signal,
         });
 
@@ -156,7 +158,10 @@ function Leads() {
         `${API_BASE_URL}/leads/${encodeURIComponent(id)}`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${getAdminToken()}`,
+          },
           body: JSON.stringify({ status: newStatus }),
         }
       );

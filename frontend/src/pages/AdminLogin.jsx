@@ -1,15 +1,49 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { LockKeyhole, Mail } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { LockKeyhole } from "lucide-react";
+import { clearAdminToken, setAdminToken } from "../services/adminAuth";
+
+const API_BASE_URL = import.meta.env.DEV
+  ? "/api"
+  : "https://so7bgsbr3zlfec2yhunayxjlsm0cstyo.lambda-url.ap-south-1.on.aws";
 
 function AdminLogin() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [token, setToken] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    alert("Admin authentication will be connected to the backend next.");
+    setError("");
+    setIsSubmitting(true);
+    clearAdminToken();
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/leads`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+
+      if (
+        !response.ok ||
+        data.success !== true ||
+        !Array.isArray(data.leads)
+      ) {
+        throw new Error(
+          data.error || `Sign-in failed with status ${response.status}.`
+        );
+      }
+
+      setAdminToken(token);
+      navigate("/admin", { replace: true });
+    } catch (requestError) {
+      console.error("Admin sign-in failed:", requestError);
+      setError(requestError.message || "Unable to verify the admin token.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -23,40 +57,35 @@ function AdminLogin() {
         <div className="login-heading">
           <span className="section-label">ADMINISTRATION</span>
           <h1>Welcome back</h1>
-          <p>Sign in to access your business workspace.</p>
+          <p>Enter your admin access token to open the workspace.</p>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <label htmlFor="admin-email">Email address</label>
-          <div className="login-input">
-            <Mail size={18} />
-            <input
-              id="admin-email"
-              type="email"
-              placeholder="admin@example.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-          </div>
-
-          <label htmlFor="admin-password">Password</label>
+          <label htmlFor="admin-token">Admin API token</label>
           <div className="login-input">
             <LockKeyhole size={18} />
             <input
-              id="admin-password"
+              id="admin-token"
               type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+              placeholder="Enter your admin API token"
+              value={token}
+              onChange={(event) => setToken(event.target.value)}
               required
             />
           </div>
 
-          <button className="login-button" type="submit">
-            Sign in to workspace →
+          {error && <p className="login-error" role="alert">{error}</p>}
+
+          <button className="login-button" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Verifying token..." : "Sign in to workspace →"}
           </button>
         </form>
+
+        <p className="login-security-note">
+          Assessment-demo access control. Your token is kept in this browser
+          session only.
+        </p>
 
         <p className="login-footer">
           <Link to="/">← Back to FlowPilot website</Link>

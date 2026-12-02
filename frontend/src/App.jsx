@@ -7,6 +7,8 @@ import Dashboard from "./pages/Dashboard";
 import AdminLogin from "./pages/AdminLogin";
 import NotFound from "./components/NotFound";
 import Leads from "./pages/Leads";
+import Assistant from "./pages/Assistant";
+import Automations from "./pages/Automations";
 
 function App() {
   return (
@@ -19,9 +21,11 @@ function App() {
         <Route path="/admin/login" element={<AdminLogin />} />
 
         <Route path="/admin" element={<AdminLayout />}>
-  <Route index element={<Dashboard />} />
-  <Route path="leads" element={<Leads />} />
-</Route>
+          <Route index element={<Dashboard />} />
+          <Route path="leads" element={<Leads />} />
+          <Route path="assistant" element={<Assistant />} />
+          <Route path="automations" element={<Automations />} />
+        </Route>
 
         {/* Unknown routes */}
         <Route path="*" element={<NotFound />} />

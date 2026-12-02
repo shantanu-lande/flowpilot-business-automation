@@ -498,9 +498,21 @@ footer {
   border-top: 1px solid #edf0f6;
 }
 
-footer p, footer > span {
+footer p, .footer-legal > span {
   color: #8b94a7;
   font-size: 11px;
+}
+
+.footer-legal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.footer-attribution {
+  color: #8b94a7;
+  font-size: 10px;
 }
 
 @media (max-width: 850px) {
@@ -561,5 +573,10 @@ footer p, footer > span {
 
   footer {
     padding: 25px 6%;
+  }
+
+  .footer-legal {
+    width: 100%;
+    align-items: center;
   }
 }
