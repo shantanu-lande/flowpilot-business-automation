@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import "../App.css";
 import { apiUrl } from "../services/api";
 
@@ -221,7 +222,7 @@ function App() {
                 powered by your business knowledge.
               </p>
 
-              <a href="#contact">Explore assistant →</a>
+              <Link to="/admin/assistant">Explore assistant →</Link>
             </article>
 
             <article className="feature-card">
@@ -236,7 +237,7 @@ function App() {
                 opportunities in one workspace.
               </p>
 
-              <a href="#contact">Explore leads →</a>
+              <Link to="/admin/leads">Explore leads →</Link>
             </article>
 
             <article className="feature-card">
@@ -251,7 +252,7 @@ function App() {
                 and business processes.
               </p>
 
-              <a href="#contact">Explore automation →</a>
+              <Link to="/admin/automations">Explore automation →</Link>
             </article>
           </div>
         </section>
