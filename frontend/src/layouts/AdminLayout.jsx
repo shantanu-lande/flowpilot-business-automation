@@ -1,5 +1,5 @@
 
-import { NavLink, Outlet, Link } from "react-router-dom";
+import { NavLink, Outlet, Link, Navigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Users,
@@ -8,10 +8,14 @@ import {
   BarChart3,
   Settings,
   LogOut,
-  Zap,
 } from "lucide-react";
+import { clearAdminToken, getAdminToken } from "../services/adminAuth";
 
 function AdminLayout() {
+  if (!getAdminToken()) {
+    return <Navigate to="/admin/login" replace />;
+  }
+
   const navigation = [
     { name: "Overview", path: "/admin", icon: LayoutDashboard, end: true },
     { name: "Leads", path: "/admin/leads", icon: Users },
@@ -56,7 +60,11 @@ function AdminLayout() {
             <span>Settings</span>
           </NavLink>
 
-          <Link to="/admin/login" className="sidebar-link">
+          <Link
+            to="/admin/login"
+            className="sidebar-link"
+            onClick={clearAdminToken}
+          >
             <LogOut size={18} />
             <span>Sign out</span>
           </Link>

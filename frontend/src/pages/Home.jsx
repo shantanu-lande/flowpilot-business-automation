@@ -2,6 +2,10 @@
 import { useState } from "react";
 import "../App.css";
 
+const API_BASE_URL = import.meta.env.DEV
+  ? "/api"
+  : "https://so7bgsbr3zlfec2yhunayxjlsm0cstyo.lambda-url.ap-south-1.on.aws";
+
 function App() {
   const initialForm = {
     name: "",
@@ -13,6 +17,8 @@ function App() {
 
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -23,15 +29,44 @@ function App() {
     }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    setSubmitError("");
+    setIsSubmitting(true);
 
-    setSubmitted(true);
+    try {
+      const response = await fetch(`${API_BASE_URL}/leads`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+          course: form.service,
+          message: form.message,
+        }),
+      });
+      const data = await response.json();
+
+      if (!response.ok || data.success !== true || !data.lead_id) {
+        throw new Error(
+          data.error || `Enquiry submission failed (${response.status}).`
+        );
+      }
+
+      setSubmitted(true);
+    } catch (error) {
+      console.error("Could not submit enquiry:", error);
+      setSubmitError(error.message || "Unable to submit your enquiry.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function handleReset() {
     setForm(initialForm);
     setSubmitted(false);
+    setSubmitError("");
   }
 
   return (
@@ -256,8 +291,7 @@ function App() {
                 <h3>Thank you, {form.name}!</h3>
 
                 <p>
-                  Your enquiry has been received in this frontend demo.
-                  We will connect backend storage and email delivery next.
+                  Your enquiry has been stored successfully.
                 </p>
 
                 <button
@@ -270,6 +304,12 @@ function App() {
               </div>
             ) : (
               <form onSubmit={handleSubmit}>
+                {submitError && (
+                  <p className="lead-form-error" role="alert">
+                    {submitError}
+                  </p>
+                )}
+
                 <label htmlFor="name">Full name</label>
 
                 <input
@@ -347,8 +387,9 @@ function App() {
                 <button
                   type="submit"
                   className="primary-button submit-button"
+                  disabled={isSubmitting}
                 >
-                  Submit enquiry →
+                  {isSubmitting ? "Submitting..." : "Submit enquiry →"}
                 </button>
               </form>
             )}
@@ -365,7 +406,12 @@ function App() {
 
         <p>Intelligent Conversations. Automated Workflows.</p>
 
-        <span>© 2026 FlowPilot. All rights reserved.</span>
+        <div className="footer-legal">
+          <span>© 2026 FlowPilot. All rights reserved.</span>
+          <small className="footer-attribution">
+            Designed &amp; Developed by Shantanu Lande
+          </small>
+        </div>
       </footer>
     </div>
   );
