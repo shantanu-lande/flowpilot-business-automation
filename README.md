@@ -8,22 +8,50 @@ FlowPilot combines a React-based management dashboard with a serverless AWS back
 
 ## System Architecture
 
-```mermaid
-flowchart LR
-    user["User / Administrator"]
-    frontend["React Frontend Dashboard"]
-    function_url["AWS Lambda Function URL"]
-    api["FlowPilotAPI<br/>Python 3.12"]
-    database[("Amazon DynamoDB<br/>FlowPilotDB")]
 
-    user -->|Uses| frontend
-    frontend -->|HTTP requests: GET, POST, PATCH| function_url
-    function_url -->|Invokes| api
-    api -->|Read and write operations| database
-    database -->|Query and update results| api
-    api -->|HTTP response| function_url
-    function_url -->|HTTP response| frontend
-```
+flowchart TB
+    USER["Users and Administrators"]
+
+    subgraph FRONTEND["Frontend — Netlify"]
+        REACT["React + Vite"]
+        PUBLIC["Public Services<br/>AI Assistant | Lead Enquiry | Workflow Builder"]
+        ADMIN["Admin Dashboard<br/>Lead Management | Workflow Monitoring"]
+        REACT --> PUBLIC
+        REACT --> ADMIN
+    end
+
+    subgraph AWS["AWS Backend"]
+        URL["Lambda Function URL"]
+        LAMBDA["FlowPilotAPI<br/>Python 3.12"]
+        LEAD["Lead Management"]
+        AI["AI Assistant"]
+        WF["Workflow Engine"]
+        URL --> LAMBDA
+        LAMBDA --> LEAD
+        LAMBDA --> AI
+        LAMBDA --> WF
+    end
+
+    DB[("Amazon DynamoDB<br/>FlowPilotDB")]
+    GEMINI["Google Gemini API"]
+
+    USER --> REACT
+    PUBLIC -->|"HTTPS"| URL
+    ADMIN -->|"HTTPS + Admin Token"| URL
+    LEAD <--> DB
+    WF <--> DB
+    AI --> GEMINI
+
+    classDef frontend fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef backend fill:#ede9fe,stroke:#7c3aed,color:#3b0764
+    classDef data fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef external fill:#fef3c7,stroke:#d97706,color:#78350f
+
+    class REACT,PUBLIC,ADMIN frontend
+    class URL,LAMBDA,LEAD,AI,WF backend
+    class DB data
+    class GEMINI external
+
 
 ## Current Features
 
