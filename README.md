@@ -128,8 +128,11 @@ The repository includes a root-level `netlify.toml` configured to build the Vite
 
 1. Connect this GitHub repository to a new Netlify site and select the `main` branch.
 2. Use the build settings from `netlify.toml` (`npm run build` in `frontend/`, publishing `dist/`).
-3. After the site is created, add its exact HTTPS origin (for example, `https://your-site.netlify.app`) to the existing Lambda Function URL CORS allowed origins. Allow the required methods (`GET`, `POST`, `PATCH`) and request headers (`Content-Type`, `Authorization`).
-4. Confirm the production site can reach the Lambda Function URL. Do not put Gemini API credentials in frontend environment variables; `GEMINI_API_KEY` belongs in the Lambda environment.
+3. Set the Netlify environment variable `VITE_API_BASE_URL` to the public Lambda Function URL origin (for example, `https://example.lambda-url.ap-south-1.on.aws`). This value is public and must not contain credentials.
+4. Add the site's exact HTTPS origin (for example, `https://your-site.netlify.app`) to the existing Lambda Function URL CORS allowed origins. Allow the required methods (`GET`, `POST`, `PATCH`) and request headers (`Content-Type`, `Authorization`).
+5. Confirm the production site can reach the Lambda Function URL. Never put `ADMIN_API_TOKEN` or `GEMINI_API_KEY` in frontend code or Vite environment variables; these credentials belong only in the Lambda environment.
+
+For local development, copy `frontend/.env.example` to `frontend/.env.local`. The Vite development server proxies `/api` requests to the Lambda Function URL.
 
 The admin demo uses a bearer token configured as `ADMIN_API_TOKEN` in the Lambda environment to protect lead and workflow management routes. This is assessment access control, not production identity authentication. The homepage enquiry form submits to public `POST /leads`, which stores the lead and its `LEAD_CREATED` event atomically in `FlowPilotDB`. Existing lead records retain the `PK=LEADS` and `SK=LEAD#<lead_id>` key structure; workflow events use a separate `PK=WORKFLOWS` partition.
 

@@ -1,10 +1,7 @@
 
 import { useState } from "react";
 import "../App.css";
-
-const API_BASE_URL = import.meta.env.DEV
-  ? "/api"
-  : "https://so7bgsbr3zlfec2yhunayxjlsm0cstyo.lambda-url.ap-south-1.on.aws";
+import { apiUrl } from "../services/api";
 
 function App() {
   const initialForm = {
@@ -35,7 +32,7 @@ function App() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/leads`, {
+      const response = await fetch(apiUrl("/leads"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -349,7 +346,6 @@ function App() {
                   placeholder="Your phone number"
                   maxLength={20}
                   autoComplete="tel"
-                  required
                 />
 
                 <label htmlFor="service">

@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, RefreshCw, Workflow } from "lucide-react";
 import { getAdminToken } from "../services/adminAuth";
-
-const API_BASE_URL = import.meta.env.DEV
-  ? "/api"
-  : "https://so7bgsbr3zlfec2yhunayxjlsm0cstyo.lambda-url.ap-south-1.on.aws";
+import { apiUrl } from "../services/api";
 
 function formatTimestamp(timestamp) {
   const date = new Date(timestamp);
@@ -26,7 +23,7 @@ function Automations() {
       setLoadError("");
 
       try {
-        const response = await fetch(`${API_BASE_URL}/workflows`, {
+        const response = await fetch(apiUrl("/workflows"), {
           headers: { Authorization: `Bearer ${getAdminToken()}` },
           signal: controller.signal,
         });

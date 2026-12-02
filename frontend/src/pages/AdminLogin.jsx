@@ -3,10 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LockKeyhole } from "lucide-react";
 import { clearAdminToken, setAdminToken } from "../services/adminAuth";
-
-const API_BASE_URL = import.meta.env.DEV
-  ? "/api"
-  : "https://so7bgsbr3zlfec2yhunayxjlsm0cstyo.lambda-url.ap-south-1.on.aws";
+import { apiUrl } from "../services/api";
 
 function AdminLogin() {
   const [token, setToken] = useState("");
@@ -21,7 +18,7 @@ function AdminLogin() {
     clearAdminToken();
 
     try {
-      const response = await fetch(`${API_BASE_URL}/leads`, {
+      const response = await fetch(apiUrl("/leads"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();

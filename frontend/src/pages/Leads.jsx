@@ -13,10 +13,7 @@ import {
   Activity,
 } from "lucide-react";
 import { getAdminToken } from "../services/adminAuth";
-
-const API_BASE_URL = import.meta.env.DEV
-  ? "/api"
-  : "https://so7bgsbr3zlfec2yhunayxjlsm0cstyo.lambda-url.ap-south-1.on.aws";
+import { apiUrl } from "../services/api";
 
 const ACTIVITY_STORAGE_KEY = "flowpilot_lead_activities";
 
@@ -67,7 +64,7 @@ function Leads() {
       setLoadError("");
 
       try {
-        const response = await fetch(`${API_BASE_URL}/leads`, {
+        const response = await fetch(apiUrl("/leads"), {
           headers: { Authorization: `Bearer ${getAdminToken()}` },
           signal: controller.signal,
         });
@@ -155,7 +152,7 @@ function Leads() {
 
     try {
       const response = await fetch(
-        `${API_BASE_URL}/leads/${encodeURIComponent(id)}`,
+        apiUrl(`/leads/${encodeURIComponent(id)}`),
         {
           method: "PATCH",
           headers: {
