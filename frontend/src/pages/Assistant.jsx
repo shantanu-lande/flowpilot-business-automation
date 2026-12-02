@@ -31,7 +31,7 @@ function AssistantMessage({ message, isUser }) {
   );
 }
 
-function Assistant() {
+function Assistant({ isPublic = false }) {
   const [messages, setMessages] = useState([welcomeMessage]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -154,7 +154,9 @@ function Assistant() {
     <div className="assistant-page">
       <div className="page-heading">
         <div>
-          <span className="section-label">WORKSPACE</span>
+          <span className="section-label">
+            {isPublic ? "PUBLIC SERVICE" : "WORKSPACE"}
+          </span>
           <h1>AI Assistant</h1>
           <p>Get practical guidance for your business and workflows.</p>
         </div>

@@ -1,92 +1,11 @@
 
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import "../App.css";
-import { apiUrl } from "../services/api";
+import LeadEnquiryForm from "../components/LeadEnquiryForm";
 
-function App() {
-  const initialForm = {
-    name: "",
-    email: "",
-    phone: "",
-    service: "",
-    message: "",
-  };
-
-  const [form, setForm] = useState(initialForm);
-  const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState("");
-
-  function handleChange(event) {
-    const { name, value } = event.target;
-
-    setForm((previousForm) => ({
-      ...previousForm,
-      [name]: value,
-    }));
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setSubmitError("");
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch(apiUrl("/leads"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: form.name,
-          email: form.email,
-          phone: form.phone,
-          course: form.service,
-          message: form.message,
-        }),
-      });
-      const data = await response.json();
-
-      if (!response.ok || data.success !== true || !data.lead_id) {
-        throw new Error(
-          data.error || `Enquiry submission failed (${response.status}).`
-        );
-      }
-
-      setSubmitted(true);
-    } catch (error) {
-      console.error("Could not submit enquiry:", error);
-      setSubmitError(error.message || "Unable to submit your enquiry.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  function handleReset() {
-    setForm(initialForm);
-    setSubmitted(false);
-    setSubmitError("");
-  }
-
+function Home() {
   return (
     <div className="app">
-      {/* Navigation */}
-      <nav className="navbar">
-        <a href="#" className="logo">
-          <span className="logo-icon">F</span>
-          FlowPilot
-        </a>
-
-        <div className="nav-links">
-          <a href="#features">Features</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
-        </div>
-
-        <a href="#contact" className="nav-button">
-          Get Started <span>↗</span>
-        </a>
-      </nav>
-
       <main>
         {/* Hero Section */}
         <section className="hero">
@@ -133,26 +52,26 @@ function App() {
                   <h3>Business workspace</h3>
                 </div>
 
-                <span className="live-badge">● LIVE</span>
+                <span className="live-badge">PUBLIC SERVICES</span>
               </div>
 
               <div className="metric-grid">
                 <div className="metric">
-                  <span>New enquiries</span>
-                  <strong>128</strong>
-                  <small>Customer leads</small>
+                  <span>Customer enquiries</span>
+                  <strong>Capture</strong>
+                  <small>Submit a service request</small>
                 </div>
 
                 <div className="metric">
-                  <span>Workflows</span>
-                  <strong>12</strong>
-                  <small>Automation flows</small>
+                  <span>Business processes</span>
+                  <strong>Automate</strong>
+                  <small>Build and run workflows</small>
                 </div>
               </div>
 
               <div className="activity-heading">
-                <strong>Recent activity</strong>
-                <span>Today</span>
+                <strong>Explore services</strong>
+                <span>Get started</span>
               </div>
 
               <div className="activity">
@@ -160,32 +79,38 @@ function App() {
 
                 <div>
                   <strong>AI Assistant</strong>
-                  <small>Customer question answered</small>
+                  <small>Chat with the business assistant</small>
                 </div>
 
-                <span className="activity-time">Just now</span>
+                <Link className="activity-time" to="/assistant">
+                  Explore →
+                </Link>
               </div>
 
               <div className="activity">
                 <span className="activity-icon blue">↗</span>
 
                 <div>
-                  <strong>New lead received</strong>
-                  <small>Enquiry added successfully</small>
+                  <strong>Lead Management</strong>
+                  <small>Submit a customer enquiry</small>
                 </div>
 
-                <span className="activity-time">2 min</span>
+                <Link className="activity-time" to="/leads">
+                  Explore →
+                </Link>
               </div>
 
               <div className="activity">
                 <span className="activity-icon green">✓</span>
 
                 <div>
-                  <strong>Email automation</strong>
-                  <small>Notification workflow</small>
+                  <strong>Workflow Automation</strong>
+                  <small>Create and execute a workflow</small>
                 </div>
 
-                <span className="activity-time">5 min</span>
+                <Link className="activity-time" to="/automation">
+                  Explore →
+                </Link>
               </div>
             </div>
 
@@ -218,11 +143,11 @@ function App() {
               <h3>AI Business Assistant</h3>
 
               <p>
-                Answer customer questions with an intelligent assistant
-                powered by your business knowledge.
+                Get practical help with customer conversations, lead
+                management, and workflow planning.
               </p>
 
-              <Link to="/admin/assistant">Explore assistant →</Link>
+              <Link to="/assistant">Explore assistant →</Link>
             </article>
 
             <article className="feature-card">
@@ -237,7 +162,7 @@ function App() {
                 opportunities in one workspace.
               </p>
 
-              <Link to="/admin/leads">Explore leads →</Link>
+              <Link to="/leads">Explore leads →</Link>
             </article>
 
             <article className="feature-card">
@@ -248,11 +173,11 @@ function App() {
               <h3>Workflow Automation</h3>
 
               <p>
-                Reduce repetitive work with automated email notifications
-                and business processes.
+                Create manual workflows that save follow-up tasks and
+                activity records.
               </p>
 
-              <Link to="/admin/automations">Explore automation →</Link>
+              <Link to="/automation">Explore automation →</Link>
             </article>
           </div>
         </section>
@@ -276,142 +201,11 @@ function App() {
             </div>
           </div>
 
-          {/* Lead Enquiry Form */}
-          <div className="contact-form" id="contact">
-            <h3>Send an enquiry</h3>
-
-            <p>Tell us a little about what you need.</p>
-
-            {submitted ? (
-              <div className="success-message">
-                <span>✓</span>
-
-                <h3>Thank you, {form.name}!</h3>
-
-                <p>
-                  Your enquiry has been stored successfully.
-                </p>
-
-                <button
-                  type="button"
-                  className="primary-button"
-                  onClick={handleReset}
-                >
-                  Submit another enquiry
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit}>
-                {submitError && (
-                  <p className="lead-form-error" role="alert">
-                    {submitError}
-                  </p>
-                )}
-
-                <label htmlFor="name">Full name</label>
-
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="Your full name"
-                  maxLength={100}
-                  autoComplete="name"
-                  required
-                />
-
-                <label htmlFor="email">Email address</label>
-
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="you@example.com"
-                  maxLength={254}
-                  autoComplete="email"
-                  required
-                />
-
-                <label htmlFor="phone">Phone number</label>
-
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  value={form.phone}
-                  onChange={handleChange}
-                  placeholder="Your phone number"
-                  maxLength={20}
-                  autoComplete="tel"
-                />
-
-                <label htmlFor="service">
-                  What are you interested in?
-                </label>
-
-                <select
-                  id="service"
-                  name="service"
-                  value={form.service}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Select a service</option>
-                  <option value="AI Assistant">AI Assistant</option>
-                  <option value="Lead Management">Lead Management</option>
-                  <option value="Workflow Automation">
-                    Workflow Automation
-                  </option>
-                  <option value="Other">Other</option>
-                </select>
-
-                <label htmlFor="message">Your message</label>
-
-                <textarea
-                  id="message"
-                  name="message"
-                  value={form.message}
-                  onChange={handleChange}
-                  placeholder="Tell us about your requirements..."
-                  rows={4}
-                  maxLength={1000}
-                />
-
-                <button
-                  type="submit"
-                  className="primary-button submit-button"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? "Submitting..." : "Submit enquiry →"}
-                </button>
-              </form>
-            )}
-          </div>
+          <LeadEnquiryForm id="contact" />
         </section>
       </main>
-
-      {/* Footer */}
-      <footer>
-        <a href="#" className="logo">
-          <span className="logo-icon">F</span>
-          FlowPilot
-        </a>
-
-        <p>Intelligent Conversations. Automated Workflows.</p>
-
-        <div className="footer-legal">
-          <span>© 2026 FlowPilot. All rights reserved.</span>
-          <small className="footer-attribution">
-            Designed &amp; Developed by Shantanu Lande
-          </small>
-        </div>
-      </footer>
     </div>
   );
 }
 
-export default App;
+export default Home;
